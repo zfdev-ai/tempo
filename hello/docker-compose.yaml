@@ -1,7 +1,7 @@
 services:
   hello:
     build: .
-    restart: "no"
+    restart: on-failure
     volumes:
       - hello-data:/data
     environment:

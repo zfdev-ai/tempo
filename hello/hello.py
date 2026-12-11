@@ -35,3 +35,7 @@ with open(OUTPUT_FILE, "a") as f:
     f.write(f"Hello, World. Current time: {datetime.now()}\n")
 
 print(f"Added 1 line. {OUTPUT_FILE} now has {len(previous_lines) + 1} line(s).")
+
+# Exit cleanly (code 0). With "restart: on-failure" Docker does not restart
+# a container that finished without errors, so this runs once per deploy.
+print("Done. Exiting.")
