@@ -1,7 +1,9 @@
 services:
   hello:
     build: .
-    restart: unless-stopped
+    restart: "no"
+    volumes:
+      - hello-data:/data
     environment:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
     deploy:
@@ -11,3 +13,6 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+
+volumes:
+  hello-data:

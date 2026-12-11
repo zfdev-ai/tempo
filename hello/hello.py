@@ -1,20 +1,37 @@
+import os
 import subprocess
-import time
 from datetime import datetime
 
-print("Ciao! Il container 'hello' è partito.")
+# Folder mounted as a persistent volume (see docker-compose.yaml).
+# Anything written outside it is lost when the container is recreated.
+DATA_DIR = "/data"
+OUTPUT_FILE = os.path.join(DATA_DIR, "hello.txt")
 
-# Controllo se la GPU è visibile dentro il container
+print("Hello, World.")
+
+# Check whether the GPU is visible inside the container
 try:
-    risultato = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
-    print(risultato.stdout)
-    if risultato.returncode != 0:
-        print("nvidia-smi ha restituito un errore:")
-        print(risultato.stderr)
+    result = subprocess.run(["nvidia-smi"], capture_output=True, text=True)
+    print(result.stdout)
+    if result.returncode != 0:
+        print("nvidia-smi returned an error:")
+        print(result.stderr)
 except FileNotFoundError:
-    print("nvidia-smi non trovato: la GPU NON è visibile dentro il container")
+    print("nvidia-smi not found: the GPU is NOT visible inside the container")
 
-# Ciclo infinito: tiene vivo il container e scrive nei log ogni minuto
-while True:
-    print(f"sono vivo - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    time.sleep(60)
+# Persistence test: read what earlier runs left, then add one line
+os.makedirs(DATA_DIR, exist_ok=True)
+
+previous_lines = []
+if os.path.exists(OUTPUT_FILE):
+    with open(OUTPUT_FILE) as f:
+        previous_lines = f.read().splitlines()
+
+print(f"{OUTPUT_FILE} already had {len(previous_lines)} line(s) from earlier runs:")
+for line in previous_lines:
+    print(f"  {line}")
+
+with open(OUTPUT_FILE, "a") as f:
+    f.write(f"Hello, World. Current time: {datetime.now()}\n")
+
+print(f"Added 1 line. {OUTPUT_FILE} now has {len(previous_lines) + 1} line(s).")
